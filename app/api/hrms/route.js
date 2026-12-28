@@ -49,7 +49,7 @@ async function payrollAction(t,p,finalize){
  return row;
 }
 export async function GET(){
- try{checkPrivate();return NextResponse.json(await snapshot(),{headers:{"Cache-Control":"no-store"}})}catch(e){return NextResponse.json({error:process.env.VERCEL&&process.env.PRIVATE_DEPLOYMENT_CONFIRMED!=="true"?e.message:"Database unavailable. Configure DATABASE_URL and run migrations."},{status:503})}
+ try{checkPrivate();return NextResponse.json(await snapshot(),{headers:{"Cache-Control":"no-store"}})}catch(e){return NextResponse.json({error:"Database unavailable. Configure DATABASE_URL and run migrations."},{status:503})}
 }
 export async function POST(req){
  try{

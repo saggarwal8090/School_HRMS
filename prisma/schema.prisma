@@ -1,0 +1,161 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+model Employee {
+  id String @id @default(cuid())
+  code String @unique
+  name String
+  phone String @default("")
+  email String @default("")
+  address String @default("")
+  department String
+  designation String
+  joiningDate String
+  leavingDate String?
+  salary Int
+  bankAccount String @default("")
+  bankName String @default("")
+  ifsc String @default("")
+  upi String @default("")
+  photo String @default("")
+  notes String @default("")
+  active Boolean @default(true)
+  createdAt DateTime @default(now())
+  revisions SalaryRevision[]
+  attendance Attendance[]
+  daily DailyAttendance[]
+  advances Advance[]
+  payroll Payroll[]
+}
+model SalaryRevision {
+  id String @id @default(cuid())
+  employeeId String
+  employee Employee @relation(fields:[employeeId],references:[id])
+  previous Int
+  amount Int
+  effectiveDate String
+  reason String
+  createdAt DateTime @default(now())
+  @@unique([employeeId,effectiveDate])
+}
+model Attendance {
+  id String @id @default(cuid())
+  employeeId String
+  employee Employee @relation(fields:[employeeId],references:[id])
+  month String
+  calculationDays Int
+  present Float
+  absent Float
+  half Float
+  paidLeave Float
+  holidays Float
+  weeklyOff Float
+  unpaidLeave Float
+  method String @default("monthly")
+  @@unique([employeeId,month])
+}
+model DailyAttendance {
+  id String @id @default(cuid())
+  employeeId String
+  employee Employee @relation(fields:[employeeId],references:[id])
+  date String
+  status String
+  @@unique([employeeId,date])
+}
+model Advance {
+  id String @id @default(cuid())
+  employeeId String
+  employee Employee @relation(fields:[employeeId],references:[id])
+  amount Int
+  date String
+  deductionMonth String
+  mode String
+  reference String @default("")
+  notes String @default("")
+  recoveries Recovery[]
+  @@index([employeeId,deductionMonth])
+}
+model Recovery {
+  id String @id @default(cuid())
+  advanceId String
+  advance Advance @relation(fields:[advanceId],references:[id])
+  payrollId String
+  payroll Payroll @relation(fields:[payrollId],references:[id])
+  amount Int
+  @@unique([advanceId,payrollId])
+  @@index([payrollId])
+}
+model Payroll {
+  id String @id @default(cuid())
+  employeeId String
+  employee Employee @relation(fields:[employeeId],references:[id])
+  month String
+  status String @default("Draft")
+  salary Int
+  calculationDays Int
+  payableDays Float
+  present Float
+  absent Float
+  half Float
+  paidLeave Float
+  earned Int
+  bonus Int @default(0)
+  overtime Int @default(0)
+  allowance Int @default(0)
+  advanceDeduction Int @default(0)
+  otherDeduction Int @default(0)
+  net Int
+  employeeName String
+  employeeCode String
+  department String
+  designation String
+  createdAt DateTime @default(now())
+  recoveries Recovery[]
+  payments Payment[]
+  @@unique([employeeId,month])
+  @@index([month])
+}
+model Payment {
+  id String @id @default(cuid())
+  payrollId String
+  payroll Payroll @relation(fields:[payrollId],references:[id])
+  amount Int
+  date String
+  mode String
+  reference String @default("")
+  notes String @default("")
+  createdAt DateTime @default(now())
+  @@index([payrollId])
+}
+model Settings {
+  id Int @id @default(1)
+  company String @default("School HRMS")
+  address String @default("")
+  phone String @default("")
+  email String @default("")
+  signatory String @default("")
+  logo String @default("")
+  method String @default("calendar")
+  customDays Int @default(26)
+  halfWeight Float @default(0.5)
+  weeklyOff String @default("Sunday")
+  footer String @default("Computer-generated salary statement")
+}
+model Holiday {
+  id String @id @default(cuid())
+  date String @unique
+  name String
+}
+model Audit {
+  id String @id @default(cuid())
+  action String
+  details String
+  createdAt DateTime @default(now())
+}
+
+

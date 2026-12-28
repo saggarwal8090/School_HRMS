@@ -1,0 +1,18 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {calculatePayroll,daysInMonth} from "../lib/payroll.mjs";
+const employee={salary:1500000,joiningDate:"2024-01-01",revisions:[]};
+const settings={method:"fixed30",customDays:26,halfWeight:.5};
+const attendance={method:"monthly",present:26,half:0,absent:4,paidLeave:0,holidays:0,weeklyOff:0,unpaidLeave:0};
+test("salary and advance example",()=>assert.equal(calculatePayroll({employee,settings,attendance,month:"2024-04",advanceBalance:200000}).net,1100000));
+test("leap February",()=>assert.equal(daysInMonth("2024-02"),29));
+test("advance is carried forward",()=>assert.equal(calculatePayroll({employee,settings,attendance,month:"2024-04",advanceBalance:2000000}).net,0));
+test("half-days",()=>assert.equal(calculatePayroll({employee,settings,attendance:{...attendance,present:25,half:1},month:"2024-04"}).earned,1275000));
+test("reject over-attendance",()=>assert.throws(()=>calculatePayroll({employee,settings,attendance:{...attendance,present:31},month:"2024-04"})));
+test("salary revision uses dates",()=>{const e={...employee,revisions:[{previous:1500000,amount:3000000,effectiveDate:"2024-04-16"}]};const daily=[{date:"2024-04-01",status:"Present"},{date:"2024-04-16",status:"Present"}]; assert.equal(calculatePayroll({employee:e,settings,attendance:{method:"daily"},daily,month:"2024-04"}).earned,150000)});
+test("calendar divisor and leap-year",()=>assert.equal(calculatePayroll({employee,settings:{...settings,method:"calendar"},attendance:{...attendance,present:29,absent:0},month:"2024-02"}).net,1500000));
+test("custom working-day method excludes weekly offs",()=>assert.equal(calculatePayroll({employee,settings:{...settings,method:"custom"},attendance:{...attendance,present:26,absent:0,weeklyOff:4},month:"2024-04"}).net,1500000));
+test("partial advance recovery",()=>assert.equal(calculatePayroll({employee,settings,attendance,month:"2024-04",advanceBalance:200000,recovery:50000}).advanceDeduction,50000));
+test("mid-month joining limits attendance",()=>assert.throws(()=>calculatePayroll({employee:{...employee,joiningDate:"2024-04-15"},settings,attendance,month:"2024-04"})));
+test("paid leave is counted and unpaid leave is not",()=>assert.equal(calculatePayroll({employee,settings,attendance:{...attendance,present:24,absent:0,paidLeave:2,unpaidLeave:4},month:"2024-04"}).earned,1300000));
+test("reject quick attendance for mid-month revision",()=>assert.throws(()=>calculatePayroll({employee:{...employee,revisions:[{previous:1500000,amount:1800000,effectiveDate:"2024-04-15"}]},settings,attendance,month:"2024-04"})));

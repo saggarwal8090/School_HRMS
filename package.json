@@ -1,0 +1,34 @@
+{
+  "name": "school-hrms",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --hostname 127.0.0.1",
+    "build": "prisma generate && next build",
+    "start": "next start --hostname 127.0.0.1",
+    "db:deploy": "prisma migrate deploy",
+    "db:generate": "prisma generate",
+    "db:restore": "node scripts/restore.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "postinstall": "prisma generate",
+    "db:check": "node --env-file-if-exists=.env scripts/check-supabase.mjs",
+    "db:sql": "node scripts/generate-supabase-sql.mjs"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.19.0",
+    "next": "^15.5.12",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "lucide-react": "^0.468.0",
+    "exceljs": "^4.4.0",
+    "pdfkit": "^0.17.2"
+  },
+  "devDependencies": {
+    "prisma": "^6.19.0",
+    "typescript": "^5.7.3",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@types/pdfkit": "^0.17.0"
+  }
+}

@@ -1,8 +1,7 @@
 # Deploy the School HRMS database on Supabase
 
 This application uses Supabase PostgreSQL through server-side Prisma. The Next.js
-website and API are deployed separately on Vercel. Supabase API keys are not
-required because the app never calls the Supabase Data API from the browser.
+website and API are deployed separately on Vercel. Supabase SSR helpers refresh existing session cookies. Payroll operations use the private Prisma connection. No employee login or public table access is enabled.
 
 ## 1. Create or select a dedicated Supabase project
 
@@ -89,6 +88,25 @@ roles. Keep hrms out of the Data API's exposed schemas. If this Supabase
 project is exclusively for HRMS, the Data API can be disabled.
 
 ## 4. Test locally or deploy to Vercel
+
+Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY in
+.env.local and in the matching Vercel environment before building. Use the
+project URL and publishable key from Supabase. Never put a secret key or
+database password in a NEXT_PUBLIC_ variable. No service role key is needed.
+
+The project uses Next.js 15 middleware for session refresh. No login screen
+is added. Use Vercel Deployment Protection on all domains. The confirmation
+variable enables API requests after protection is verified and does not
+authenticate visitors. Keep it disabled on unprotected deployments.
+
+If the dashboard returns P1001, check the pooler host against Connect in
+Supabase and the project's availability and network restrictions. Run
+npm run db:check from a machine with outbound PostgreSQL access. A P1001
+alone does not establish whether tables exist. For P2021 inspect the hrms
+schema before running migrations. For P1000 verify the database credentials.
+Redeploy after changing Vercel variables. The production dashboard must
+return data from /api/hrms for an authorized visitor.
+
 
 Run npm run dev and open http://127.0.0.1:3000, or push to a private GitHub
 repository and import it into Vercel.

@@ -1,3 +1,4 @@
+import {databaseProblem} from "../../../lib/database-problem.mjs";
 import {NextResponse} from "next/server";
 import {db,checkPrivate} from "../../../lib/db";
 import {calculatePayroll,daysInMonth,monthDates,money,salaryOn} from "../../../lib/payroll.mjs";
@@ -49,7 +50,7 @@ async function payrollAction(t,p,finalize){
  return row;
 }
 export async function GET(){
- try{checkPrivate();return NextResponse.json(await snapshot(),{headers:{"Cache-Control":"no-store"}})}catch(e){const code=typeof e?.code==="string"&&/^P\d{4}$/.test(e.code)?e.code:"";console.error("HRMS GET error:",code||e?.message||e);return NextResponse.json({error:"Database unavailable"+(code?" ("+code+")":"")+". Configure DATABASE_URL and run migrations."},{status:503})}
+ try{checkPrivate();return NextResponse.json(await snapshot(),{headers:{"Cache-Control":"no-store"}})}catch(e){return NextResponse.json({error:databaseProblem(e)},{status:e.code==="HRMS_PRIVATE"?403:503,headers:{"Cache-Control":"no-store"}})}
 }
 export async function POST(req){
  try{
@@ -161,6 +162,6 @@ export async function POST(req){
  }; const result=await execute(); if(!["payroll.draft","payroll.finalize","payroll.bulk","payroll.reopen"].includes(action))await audit(t,action,{id:result?.id??null}); return result; },{isolationLevel:"Serializable",timeout:30000});
 
  return NextResponse.json({ok:true,result});
- }catch(e){console.error(e);return NextResponse.json({error:e.code==="P2034"?"Concurrent change detected. Please retry.":e.code==="P2002"?"This record already exists.":e.code?"Database operation failed.":e.message||"Operation failed"},{status:400})}
+ }catch(e){const validation=e instanceof Error && e.name==="Error" && !e.code; return NextResponse.json({error:validation?e.message:databaseProblem(e)},{status:validation?400:503})}
 }
 

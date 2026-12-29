@@ -1,3 +1,4 @@
+import {databaseProblem} from "../lib/database-problem.mjs";
 import {PrismaClient} from "@prisma/client";
 const tables=["Employee","SalaryRevision","Attendance","DailyAttendance","Advance","Payroll","Recovery","Payment","Settings","Holiday","Audit"];
 const db=new PrismaClient();
@@ -20,9 +21,8 @@ try {
   await db.employee.count();
   console.log("PASS: Supabase database connected; all "+tables.length+" business tables exist, RLS enabled, Prisma access works.");
 } catch(error) {
-  // Avoid exposing connection strings or server errors containing credentials.
-  const safe=String(error.message).split("\n")[0];
-  console.error(error.code?"Database check failed ("+error.code+"). Verify connection strings and migrations.":safe.includes("postgresql://")?"Database check failed.":safe);
+  const local = /^(DATABASE_URL|DIRECT_URL|Transaction pooler|Migrations require|Missing table:|RLS is not enabled)/.test(error.message);
+  console.error(local ? error.message : databaseProblem(error));
   process.exitCode=1;
 } finally {
   await db.$disconnect();

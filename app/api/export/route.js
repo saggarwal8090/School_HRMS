@@ -1,3 +1,4 @@
+import {databaseProblem} from "../../../lib/database-problem.mjs";
 import {db,checkPrivate} from "../../../lib/db";
 import {summarizeDaily} from "../../../lib/payroll.mjs";
 import ExcelJS from "exceljs";
@@ -67,5 +68,5 @@ export async function GET(req){
   return respond(bytes,"application/pdf",filename+".pdf")
  }
  throw Error("Unsupported export format");
- }catch(e){console.error(e);return new Response("Unable to export report. Verify database configuration and report selection.",{status:400})}
+ }catch(e){return new Response(e.code==="HRMS_PRIVATE"||e.code==="P1012"||e.name?.startsWith("Prisma")?databaseProblem(e):"Unable to export this report.",{status:400})}
 }

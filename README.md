@@ -29,7 +29,7 @@ server-side APIs.
 ## Vercel deployment
 1. Create a private Git repository and push this project (excluding .env).
 2. Import the repository into Vercel. Framework: Next.js; root: repository root.
-3. Add DATABASE_URL and DIRECT_URL as encrypted, server-side environment variables.
+3. Add DATABASE_URL and DIRECT_URL as encrypted, server-side environment variables. Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY for session refresh.
    Use a separate preview database or disable previews with production DB access.
 4. On your local machine run npm run db:deploy with the intended production
    database connection strings. Do this before the initial deployment and any

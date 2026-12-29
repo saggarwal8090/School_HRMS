@@ -1,6 +1,7 @@
+import {authorized,denied} from "../../../lib/session.mjs";
 import {databaseProblem} from "../../../lib/database-problem.mjs";
 import {NextResponse} from "next/server";
-import {db,checkPrivate} from "../../../lib/db";
+import {db,checkDatabase} from "../../../lib/db";
 import {calculatePayroll,daysInMonth,monthDates,money,salaryOn} from "../../../lib/payroll.mjs";
 import {randomUUID} from "node:crypto";
 export const dynamic="force-dynamic";
@@ -49,12 +50,14 @@ async function payrollAction(t,p,finalize){
  await audit(t,finalize?"Finalize payroll":"Save payroll draft",{employee:e.code,month:m,net:calc.net});
  return row;
 }
-export async function GET(){
- try{checkPrivate();return NextResponse.json(await snapshot(),{headers:{"Cache-Control":"no-store"}})}catch(e){return NextResponse.json({error:databaseProblem(e)},{status:e.code==="HRMS_PRIVATE"?403:503,headers:{"Cache-Control":"no-store"}})}
+export async function GET(req){
+ if(!authorized(req))return denied();
+ try{checkDatabase();return NextResponse.json(await snapshot(),{headers:{"Cache-Control":"no-store"}})}catch(e){return NextResponse.json({error:databaseProblem(e)},{status:e.code==="HRMS_PRIVATE"?403:503,headers:{"Cache-Control":"no-store"}})}
 }
 export async function POST(req){
+ if(!authorized(req))return denied();
  try{
- checkPrivate();
+ checkDatabase();
  const origin=req.headers.get("origin");
  if(origin&&new URL(origin).host!==req.headers.get("host"))fail("Cross-origin request rejected");
  if(!req.headers.get("content-type")?.includes("application/json"))fail("JSON request required");

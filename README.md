@@ -34,19 +34,9 @@ server-side APIs.
 4. On your local machine run npm run db:deploy with the intended production
    database connection strings. Do this before the initial deployment and any
    future schema update, after taking a database backup.
-5. In Vercel project Settings > Deployment Protection, choose **All Deployments**
-   and configure access for only authorized administrators. Standard Protection
-   does not protect the production domain. No in-app login exists at this stage.
-6. Only after verifying unauthorized visitors are denied on every production and
-   preview URL, set PRIVATE_DEPLOYMENT_CONFIRMED=true for those protected
-   environments and redeploy. Without this value, Vercel API requests fail closed.
-   This value is an operator confirmation, not an authentication mechanism.
-7. Deploy. Vercel uses npm run build, which generates the Prisma client and builds
-   Next.js. Migrations run separately so builds cannot modify an unintended DB.
-
-**Never make an unprotected deployment available with real employee data.**
-Keep all exported salary sheets and database backups private. In-app login and
-role-based access control are not implemented, as requested.
+5. Configure HRMS_ADMIN_PIN (12 random digits) and HRMS_SESSION_KEY (32 random bytes as 64 lowercase hex characters) privately in .env.local for local use and as sensitive production variables in Vercel. Never commit them.
+6. Deploy and test the PIN screen. Require HTTP 401 on signed-out calls to /api/hrms and /api/export before choosing Standard Protection for the production domain. Keep older deployments protected.
+7. Signed sessions last eight hours. Lock clears the browser cookie. Rotate either secret and redeploy to invalidate all sessions. Failed PIN attempts are throttled per server instance.
 
 ## Workflows
 - Employees: add, edit, archive, reactivate and review history.
@@ -72,7 +62,7 @@ Run npm test. Includes payroll examples, leap-year, half-days, revision and adva
 logic. Run npm run build for production validation.
 
 ## Operational limitations
-Database connection and Vercel project are not provisioned automatically. In-app destructive restore, XLSX import, image upload and app-level authentication are not included.
+Database connection and Vercel project are not provisioned automatically. In-app destructive restore, XLSX import, image upload and individual user accounts are not included.
 Use provider backups and restore procedures rather than uploading an unverified
 database snapshot. Verify employer payroll rules with your payroll administrator.
 

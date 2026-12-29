@@ -1,5 +1,6 @@
+import {authorized,denied} from "../../../lib/session.mjs";
 import {databaseProblem} from "../../../lib/database-problem.mjs";
-import {db,checkPrivate} from "../../../lib/db";
+import {db,checkDatabase} from "../../../lib/db";
 import {summarizeDaily} from "../../../lib/payroll.mjs";
 import ExcelJS from "exceljs";
 import PDFDocument from "pdfkit";
@@ -15,8 +16,9 @@ const titleFor={payroll:"Salary sheet",employees:"Employee directory",advances:"
 function words(n){const ones=["","One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Eleven","Twelve","Thirteen","Fourteen","Fifteen","Sixteen","Seventeen","Eighteen","Nineteen"];const tens=["","","Twenty","Thirty","Forty","Fifty","Sixty","Seventy","Eighty","Ninety"];if(n<20)return ones[n];if(n<100)return tens[Math.floor(n/10)]+" "+ones[n%10];if(n<1000)return ones[Math.floor(n/100)]+" Hundred "+words(n%100);for(const [size,label] of [[10000000,"Crore"],[100000,"Lakh"],[1000,"Thousand"]])if(n>=size)return words(Math.floor(n/size))+" "+label+" "+words(n%size);return ""}
 function pdfBytes(doc,fill){return new Promise((resolve,reject)=>{const chunks=[];doc.on("data",c=>chunks.push(c));doc.on("end",()=>resolve(Buffer.concat(chunks)));doc.on("error",reject);fill(doc);doc.end()})}
 export async function GET(req){
+ if(!authorized(req))return denied();
  try{
- checkPrivate();
+ checkDatabase();
  const url=new URL(req.url),type=url.searchParams.get("type")||"payroll",format=url.searchParams.get("format")||"xlsx",month=url.searchParams.get("month")||new Date().toISOString().slice(0,7),id=url.searchParams.get("id");
  if(!/^\d{4}(-(?:0[1-9]|1[0-2]))?$/.test(month))throw Error("Invalid report period");
  const settings=await db.settings.findUnique({where:{id:1}})||{company:"School HRMS",address:"",signatory:"",footer:""};

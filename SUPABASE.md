@@ -19,7 +19,8 @@ PROJECT_REF, POOLER_HOST and URL_ENCODED_PASSWORD, and keep both URLs server-onl
 ```env
 DATABASE_URL="postgresql://postgres.PROJECT_REF:URL_ENCODED_PASSWORD@POOLER_HOST:6543/postgres?pgbouncer=true&connection_limit=1&sslmode=require&schema=hrms"
 DIRECT_URL="postgresql://postgres.PROJECT_REF:URL_ENCODED_PASSWORD@POOLER_HOST:5432/postgres?sslmode=require&schema=hrms"
-PRIVATE_DEPLOYMENT_CONFIRMED="false"
+HRMS_ADMIN_PIN="REPLACE_WITH_12_RANDOM_DIGITS"
+HRMS_SESSION_KEY="REPLACE_WITH_64_RANDOM_HEX_CHARACTERS"
 ```
 
 Percent-encode special characters in the password. Do not add NEXT_PUBLIC_ to
@@ -94,10 +95,7 @@ Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY in
 project URL and publishable key from Supabase. Never put a secret key or
 database password in a NEXT_PUBLIC_ variable. No service role key is needed.
 
-The project uses Next.js 15 middleware for session refresh. No login screen
-is added. Use Vercel Deployment Protection on all domains. The confirmation
-variable enables API requests after protection is verified and does not
-authenticate visitors. Keep it disabled on unprotected deployments.
+The public dashboard requires a shared administrator PIN. Configure the two HRMS secrets as described in README.md.
 
 If the dashboard returns P1001, check the pooler host against Connect in
 Supabase and the project's availability and network restrictions. Run
@@ -112,10 +110,7 @@ Run npm run dev and open http://127.0.0.1:3000, or push to a private GitHub
 repository and import it into Vercel.
 
 In Vercel Settings > Environment Variables add the two connection strings.
-Set up **All Deployments protection** and check all production and preview
-URLs are inaccessible to unauthorized visitors. ONLY THEN set
-PRIVATE_DEPLOYMENT_CONFIRMED=true and deploy. The app has no built-in login and
-the flag is only an operator confirmation; it is NOT authentication.
+Keep previews protected and verify anonymous API requests return 401.
 
 Keep real employee and payroll data out of demo environments. Use a separate
 Supabase database for preview environments and do not expose public production
